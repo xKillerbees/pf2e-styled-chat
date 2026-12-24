@@ -1,0 +1,746 @@
+/**
+ * PF2e Styled Chat
+ *
+ * Every rule is scoped to `.chat-message[data-pcs-theme]`, an attribute set by
+ * scripts/module.js, so nothing outside a chat message can be affected.
+ *
+ * Loaded unlayered (`"layer": null` in module.json). Foundry and the system keep their CSS
+ * in cascade layers, and unlayered rules beat layered ones whatever their specificity.
+ *
+ * Kept cheap on purpose: no filters, blurs, animations or :has(), and one small texture.
+ *
+ *   1. Font          3. System variables   5. Header    7. Traits
+ *   2. Themes        4. Message            6. Content   8. Outcomes, compact
+ */
+
+/* ------------------------------------------------------------------ */
+/* 1. Font                                                             */
+/* ------------------------------------------------------------------ */
+
+/* Cinzel, SIL Open Font License; see fonts/. Only downloaded if a theme uses it. */
+@font-face {
+  font-family: "PCS Cinzel";
+  src: url("../fonts/cinzel-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "PCS Cinzel";
+  src: url("../fonts/cinzel-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Themes                                                           */
+/* ------------------------------------------------------------------ */
+
+/* The base is also the default theme, "classic". Others change only what differs. */
+.chat-message[data-pcs-theme] {
+  --pcs-scheme: light;
+  --pcs-paper: #dcd6cf url("../assets/paper.webp");
+  --pcs-solid: #e4dfd9;        /* the paper as a flat colour, for mixing */
+  --pcs-ink: #1b1613;
+  --pcs-dim: #554b43;
+  --pcs-accent: #5e1a12;       /* titles and links */
+  --pcs-title: var(--pcs-ink);
+  --pcs-line: #b9a47c;
+  --pcs-edge: #8d8169;
+  --pcs-well: #ffffff99;       /* dice, buttons, pills */
+  --pcs-hover: #fff;
+  --pcs-band: linear-gradient(#cfc4b2, #bfb29c);
+  --pcs-band-ink: var(--pcs-ink);
+  --pcs-radius: 7px;
+  --pcs-name-font: var(--serif);
+  --pcs-title-font: var(--serif);
+
+  --pcs-critical: #1d6b33;
+  --pcs-success: #1f4f94;
+  --pcs-failure: #8a4300;
+  --pcs-fumble: #a11d12;
+}
+
+/* Shared by the dark themes. */
+.chat-message:is(
+  [data-pcs-theme="nightfall"], [data-pcs-theme="gilded"], [data-pcs-theme="crimson"], [data-pcs-theme="arcane"],
+  [data-pcs-theme="verdant"], [data-pcs-theme="frost"], [data-pcs-theme="obsidian"], [data-pcs-theme="stainedglass"],
+  [data-pcs-theme="contrast"]
+) {
+  --pcs-scheme: dark;
+  --pcs-critical: #63cb7d;
+  --pcs-success: #86b0ea;
+  --pcs-failure: #e8995c;
+  --pcs-fumble: #f08080;
+}
+
+.chat-message[data-pcs-theme="nightfall"] {
+  --pcs-paper: linear-gradient(#262329, #1c1a1f);
+  --pcs-solid: #211f24;
+  --pcs-ink: #ebe6e0;
+  --pcs-dim: #b0a8a4;
+  --pcs-accent: #e3c58c;
+  --pcs-line: #57504f;
+  --pcs-edge: #0c0b0d;
+  --pcs-well: #ffffff12;
+  --pcs-hover: #ffffff26;
+  --pcs-band: linear-gradient(#3b363d, #2f2b31);
+}
+
+/*
+ * The palettes of PF2e Styled Character Sheet, under the names used there. Keep them in
+ * step with styles/sheet.css in that module.
+ */
+.chat-message:is(
+  [data-pcs-theme="gilded"], [data-pcs-theme="crimson"], [data-pcs-theme="arcane"], [data-pcs-theme="verdant"],
+  [data-pcs-theme="frost"], [data-pcs-theme="obsidian"], [data-pcs-theme="parchment"], [data-pcs-theme="rulebook"],
+  [data-pcs-theme="marble"]
+) {
+  --pcs-paper: linear-gradient(var(--panel), var(--black));
+  --pcs-solid: var(--panel);
+  --pcs-ink: var(--text);
+  --pcs-dim: var(--text-dim);
+  --pcs-accent: var(--gold);
+  --pcs-title: var(--gold);
+  --pcs-line: color-mix(in srgb, var(--gold-soft) 45%, transparent);
+  --pcs-edge: var(--gold-dim);
+  --pcs-well: color-mix(in srgb, var(--gold) 9%, transparent);
+  --pcs-hover: color-mix(in srgb, var(--gold) 24%, transparent);
+  --pcs-band: linear-gradient(var(--raised), var(--panel));
+  --pcs-band-ink: var(--gold);
+  --pcs-radius: 3px;
+  --pcs-name-font: "PCS Cinzel", var(--serif);
+  --pcs-name-size: 0.85rem; /* Cinzel is wide */
+  --pcs-title-font: "PCS Cinzel", var(--serif);
+}
+.chat-message[data-pcs-theme="gilded"] {
+  --black: #070605; --panel: #0d0b09; --raised: #1c1712; --gold: #d9a441; --gold-soft: #b98f4e;
+  --gold-dim: #6b5128; --text: #ece2cf; --text-dim: #ab9a80;
+}
+.chat-message[data-pcs-theme="crimson"] {
+  --black: #080505; --panel: #100909; --raised: #211313; --gold: #e67765; --gold-soft: #d0705e;
+  --gold-dim: #742d28; --text: #f0dfda; --text-dim: #b59c96;
+}
+.chat-message[data-pcs-theme="arcane"] {
+  --black: #06050a; --panel: #0c0a13; --raised: #1a1629; --gold: #b99cf7; --gold-soft: #957ad6;
+  --gold-dim: #4d3c7e; --text: #e6e0f2; --text-dim: #a49bbb;
+}
+.chat-message[data-pcs-theme="verdant"] {
+  --black: #050705; --panel: #0a0e0a; --raised: #151e16; --gold: #a3cb70; --gold-soft: #82a65c;
+  --gold-dim: #415d34; --text: #e3ead8; --text-dim: #9fad92;
+}
+.chat-message[data-pcs-theme="frost"] {
+  --black: #05070a; --panel: #0a0e13; --raised: #151d27; --gold: #86c5ea; --gold-soft: #6a9dc2;
+  --gold-dim: #315878; --text: #dee8f0; --text-dim: #99abbb;
+}
+.chat-message[data-pcs-theme="obsidian"] {
+  --black: #060606; --panel: #0d0d0d; --raised: #1c1c1d; --gold: #d6d6da; --gold-soft: #a0a0a8;
+  --gold-dim: #505056; --text: #ececee; --text-dim: #a5a5ab;
+}
+.chat-message[data-pcs-theme="parchment"] {
+  --black: #efe3c8; --panel: #f6ecd6; --raised: #e6d6b4; --gold: #6e340e; --gold-soft: #7d4f1c;
+  --gold-dim: #bf9f66; --text: #2b1d10; --text-dim: #5c4730;
+}
+.chat-message[data-pcs-theme="rulebook"] {
+  --black: #f8f3e9; --panel: #fffaf0; --raised: #ece2cf; --gold: #6b0f12; --gold-soft: #7a4a1e;
+  --gold-dim: #cbb285; --text: #1f1916; --text-dim: #574a3f;
+}
+.chat-message[data-pcs-theme="marble"] {
+  --black: #e8ebef; --panel: #f5f7f9; --raised: #d9dfe6; --gold: #25466f; --gold-soft: #3f5f87;
+  --gold-dim: #a5b6cb; --text: #1a222d; --text-dim: #475566;
+}
+
+/* Facets of the player's colour, held in lead. */
+.chat-message[data-pcs-theme="stainedglass"] {
+  --pcs-paper: linear-gradient(160deg, #1a2030, #11141d);
+  --pcs-solid: #161b27;
+  --pcs-ink: #e8ebf2;
+  --pcs-dim: #a5aec0;
+  --pcs-accent: #f0cf86;
+  --pcs-title: #f0cf86;
+  --pcs-line: #4a5570;
+  --pcs-edge: #05060a;
+  --pcs-well: #ffffff12;
+  --pcs-hover: #ffffff26;
+  --pcs-band: linear-gradient(#2c3650, #222a3f);
+  --pcs-radius: 2px;
+  --pcs-facets:
+    linear-gradient(115deg, transparent 21.3%, #05060a 21.5% 22.3%, transparent 22.5%),
+    linear-gradient(62deg, transparent 43.3%, #05060a 43.5% 44.3%, transparent 44.5%),
+    linear-gradient(118deg, transparent 69.3%, #05060a 69.5% 70.3%, transparent 70.5%),
+    linear-gradient(115deg, #ffffff30 22%, transparent 22%),
+    linear-gradient(62deg, #00000038 44%, transparent 44%),
+    linear-gradient(118deg, transparent 70%, #ffffff26 70%);
+}
+
+/* A letter, sealed in the player's colour. */
+.chat-message[data-pcs-theme="waxseal"] {
+  --pcs-paper: linear-gradient(#fbf6ea, #f3ead6);
+  --pcs-solid: #f7f0e0;
+  --pcs-ink: #2a2119;
+  --pcs-dim: #64574a;
+  --pcs-line: #d2c19d;
+  --pcs-edge: #cbb88f;
+  --pcs-well: #ffffff8c;
+  --pcs-band: none;
+  --pcs-radius: 2px;
+  --pcs-name-font: var(--body-serif);
+  --pcs-title-font: var(--body-serif);
+}
+
+/* Dotted notebook paper. The handwriting ships with the system. */
+.chat-message[data-pcs-theme="journal"] {
+  --pcs-paper: #f4f1e6 radial-gradient(circle, #a9b4bd 0.8px, transparent 1.2px) 0 0 / 12px 12px;
+  --pcs-solid: #f4f1e6;
+  --pcs-ink: #25303a;
+  --pcs-dim: #53606b;
+  --pcs-accent: #1f4e79;
+  --pcs-title: #1f4e79;
+  --pcs-line: #9db0bf;
+  --pcs-edge: #7d8a94;
+  --pcs-well: #fffffff0;
+  --pcs-band: linear-gradient(#e6e1d0, #e6e1d0);
+  --pcs-radius: 3px 12px 12px 3px;
+  --pcs-name-font: var(--journal-cursive), cursive;
+}
+
+/* For reading, not for atmosphere. */
+.chat-message[data-pcs-theme="contrast"] {
+  --pcs-paper: #000;
+  --pcs-solid: #000;
+  --pcs-ink: #fff;
+  --pcs-dim: #e0e0e0;
+  --pcs-accent: #ffe14d;
+  --pcs-title: #ffe14d;
+  --pcs-line: #8c8c8c;
+  --pcs-edge: #fff;
+  --pcs-well: #1f1f1f;
+  --pcs-hover: #4a4a4a;
+  --pcs-band: linear-gradient(#1f1f1f, #1f1f1f);
+  --pcs-radius: 2px;
+  --pcs-name-font: var(--sans-serif);
+  --pcs-title-font: var(--sans-serif);
+  --pcs-critical: #5dff86;
+  --pcs-success: #8fc7ff;
+  --pcs-failure: #ffb066;
+  --pcs-fumble: #ff9a9a;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. System variables                                                 */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Core's and the system's own variables, pointed at the theme. This is also what colours
+ * the cards that other modules add, so prefer it to a rule against particular markup.
+ */
+.chat-message[data-pcs-theme] {
+  color-scheme: var(--pcs-scheme);
+  --text-dark: var(--pcs-ink);
+  --text-light: var(--pcs-ink);
+  --color-text-emphatic: var(--pcs-ink);
+  --color-text-primary: var(--pcs-ink);
+  --color-text-secondary: var(--pcs-dim);
+  --color-text-tertiary: var(--pcs-dim);
+  --color-text-subtle: var(--pcs-dim);
+  --color-text-dark-primary: var(--pcs-ink);
+  --color-text-dark-secondary: var(--pcs-dim);
+  --color-text-dark-heading: var(--pcs-title);
+  --color-text-light-heading: var(--pcs-title);
+  --color-text-hyperlink: var(--pcs-accent);
+  --color-dark-2: var(--pcs-dim);
+  --tag-color: var(--pcs-ink);
+  --sub: var(--pcs-dim);
+  --alt: var(--pcs-dim);
+  --alt-dark: var(--pcs-dim);
+  --bg: var(--pcs-solid);
+  --bg-dark: var(--pcs-well);
+  --color-pf-alternate-dark: var(--pcs-dim);
+  --color-pf-alternate-darker: var(--pcs-ink);
+  --color-pf-alternate-light: var(--pcs-line);
+  --color-pf-primary-light: var(--pcs-line);
+  --color-shadow-primary: var(--pcs-accent);
+  --color-border-divider: var(--pcs-line);
+  --color-border-dark: var(--pcs-ink);
+  --visibility-gm-bg: rgb(125 110 205 / 24%);
+  --visibility-owner-bg: rgb(80 150 105 / 22%);
+
+  --button-background-color: var(--pcs-well);
+  --button-border-color: var(--pcs-line);
+  --button-text-color: var(--pcs-ink);
+  --button-hover-background-color: var(--pcs-hover);
+  --button-hover-border-color: var(--pcs-accent);
+  --button-hover-text-color: var(--pcs-ink);
+  --button-focus-outline-color: var(--pcs-accent);
+  --input-background-color: var(--pcs-well);
+  --input-border-color: var(--pcs-line);
+  --input-text-color: var(--pcs-ink);
+
+  --content-link-background: var(--pcs-well);
+  --content-link-border-color: var(--pcs-line);
+  --content-link-icon-color: var(--pcs-dim);
+  --content-link-text-color: var(--pcs-ink);
+  --table-background-color: transparent;
+  --table-header-bg-color: var(--pcs-well);
+  --table-header-border-color: var(--pcs-line);
+  --table-row-color-even: var(--pcs-well);
+  --table-row-color-odd: transparent;
+
+  --color-pf-text-critical-success: var(--pcs-critical);
+  --color-pf-text-success: var(--pcs-success);
+  --color-pf-text-failure: var(--pcs-failure);
+  --color-pf-text-critical-failure: var(--pcs-fumble);
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Message                                                          */
+/* ------------------------------------------------------------------ */
+
+.chat-message[data-pcs-theme] {
+  position: relative;
+  padding: 0;
+  background: var(--pcs-paper);
+  color: var(--pcs-ink);
+  border: 1px solid var(--pcs-edge) !important; /* core writes the player's colour inline */
+  border-radius: var(--pcs-radius);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+}
+.chat-message[data-pcs-theme].whisper {
+  border-style: dashed !important;
+  border-color: #6d7fc4 !important;
+}
+.chat-message[data-pcs-theme].blind {
+  border-style: dashed !important;
+  border-color: #b05fb4 !important;
+}
+
+.chat-message[data-pcs-theme] hr:not(.vr) {
+  height: 1px;
+  margin: 6px 0;
+  border: none;
+  background: linear-gradient(to right, transparent, var(--pcs-line), transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Header                                                           */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The system keeps a roll's description inside the header. Rather than move it, the header
+ * is a grid whose ::before fills only the rows above it, so the coloured band stops there.
+ */
+.chat-message[data-pcs-theme] > .message-header {
+  display: grid;
+  grid-template:
+    ". . . . ." var(--pcs-band-pad, 6px)
+    ". img name details ." auto
+    ". img user details ." auto
+    ". whisper whisper whisper ." auto
+    ". . . . ." var(--pcs-band-pad, 6px)
+    ". flavor flavor flavor ." auto
+    / 8px auto minmax(0, 1fr) auto 8px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--pcs-band-ink);
+
+  &::before {
+    content: "";
+    grid-area: 1 / 1 / 6 / -1;
+    align-self: stretch;
+    background: var(--pcs-band);
+    border-bottom: 1px solid var(--pcs-line);
+    border-radius: calc(var(--pcs-radius) - 1px) calc(var(--pcs-radius) - 1px) 0 0;
+  }
+  > * {
+    position: relative; /* above the band */
+  }
+  /* Anything another module adds goes below, in the body. */
+  > :not(.portrait, .message-sender, .message-metadata, .user, .whisper-to, .flavor-text) {
+    grid-area: 7 / 2 / auto / -2;
+    color: var(--pcs-ink);
+  }
+
+  .portrait {
+    grid-area: img;
+    align-self: start;
+    margin-right: 9px;
+    padding: 0;
+
+    img {
+      display: block;
+      width: var(--pcs-portrait, 42px);
+      height: var(--pcs-portrait, 42px);
+      border: none;
+      border-radius: 2px;
+      object-fit: contain;
+    }
+  }
+  .portrait:is(.actor-image, .pcs-avatar) img {
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .message-sender {
+    grid-area: name;
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font: 600 var(--pcs-name-size, 1rem) / 1.35 var(--pcs-name-font);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .message-metadata {
+    grid-area: details;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: 6px;
+    margin-left: 6px;
+    color: inherit;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    white-space: nowrap;
+
+    a, i { color: inherit; }
+  }
+  .user, .message-timestamp, .whisper-to {
+    width: fit-content;
+    padding: 1px 5px;
+    border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .user {
+    grid-area: user;
+    align-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .whisper-to {
+    grid-area: whisper;
+    margin-top: 5px;
+  }
+  .flavor-text {
+    grid-area: flavor;
+    min-width: 0;
+    padding-top: 7px;
+    color: var(--pcs-ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .flavor-text:empty { display: none; }
+  .flavor-text .target-dc-result { line-height: 1.3; }
+}
+
+/* Header filled with the player's colour. */
+.chat-message[data-pcs-band="player"] > .message-header {
+  color: #fff;
+
+  &::before {
+    background:
+      linear-gradient(rgb(255 255 255 / 12%), rgb(0 0 0 / 10%)),
+      var(--pcs-player);
+  }
+  :is(.message-sender, .message-metadata, .user, .whisper-to) {
+    text-shadow: 0 1px 1px rgb(0 0 0 / 65%);
+  }
+}
+.chat-message[data-pcs-band="player"][data-pcs-ink="dark"] > .message-header {
+  color: #14100d;
+
+  :is(.message-sender, .message-metadata, .user, .whisper-to) {
+    text-shadow: 0 1px 1px rgb(255 255 255 / 35%);
+  }
+}
+.chat-message[data-pcs-theme="stainedglass"][data-pcs-band="player"] > .message-header::before {
+  background: var(--pcs-facets), var(--pcs-player);
+  border-bottom: 3px solid #05060a;
+}
+
+/* Header in the theme's colours: the player's shows as an edge and around the portrait. */
+.chat-message[data-pcs-theme][data-pcs-band="theme"] {
+  border-left: 3px solid var(--pcs-player) !important;
+}
+.chat-message[data-pcs-band="theme"] > .message-header .portrait:is(.actor-image, .pcs-avatar) img {
+  border-color: var(--pcs-player);
+}
+
+.chat-message[data-pcs-theme="waxseal"][data-pcs-band="theme"] {
+  border-left: 1px solid var(--pcs-edge) !important; /* the seal shows it instead */
+}
+.chat-message[data-pcs-theme="waxseal"] > .message-header .portrait img {
+  box-sizing: border-box;
+  border: 3px solid var(--pcs-player);
+  border-radius: 50%;
+  outline: 1px solid color-mix(in srgb, var(--pcs-player) 65%, #000);
+  object-fit: cover;
+}
+.chat-message[data-pcs-theme="journal"] > .message-header .message-sender {
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Content                                                          */
+/* ------------------------------------------------------------------ */
+
+.chat-message[data-pcs-theme] > .message-content {
+  padding: var(--pcs-pad, 9px);
+  color: var(--pcs-ink);
+
+  > p:first-child { margin-top: 0; }
+  > p:last-child { margin-bottom: 0; }
+}
+
+/* A card's title, its rank, and the properties along the bottom. */
+.chat-message[data-pcs-theme] .chat-card {
+  gap: 5px;
+
+  .card-header {
+    padding: 0;
+    border: none;
+
+    img {
+      flex: 0 0 var(--pcs-icon, 32px);
+      width: var(--pcs-icon, 32px);
+      height: var(--pcs-icon, 32px);
+      margin-right: 6px;
+      border: 1px solid var(--pcs-line);
+      border-radius: 2px;
+    }
+    h3 {
+      color: var(--pcs-title);
+      font: 600 1.2rem / 1.2 var(--pcs-title-font);
+    }
+    h4 {
+      margin-right: 0;
+      color: var(--pcs-dim);
+      font-size: 0.75rem;
+    }
+  }
+  .tags {
+    padding: 5px 0 0;
+    border: none;
+  }
+  .card-content {
+    color: var(--pcs-ink);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px 0 0;
+    border: none;
+
+    span {
+      padding: 1px 5px;
+      border: 1px solid var(--pcs-dim);
+      border-radius: 3px;
+      background: var(--pcs-well);
+      color: var(--pcs-ink);
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    span:last-child { padding-right: 5px; border-right: 1px solid var(--pcs-dim); }
+  }
+}
+
+.chat-message[data-pcs-theme] h4.action {
+  color: var(--pcs-title);
+  font: 600 1rem / 1.35 var(--pcs-title-font);
+}
+.chat-message[data-pcs-theme] .action-glyph {
+  font-family: "Pathfinder2eActions", sans-serif;
+}
+
+/* Modifiers on a check, e.g. "Strength +4". */
+.chat-message[data-pcs-theme] .tags .tag.tag_transparent {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--pcs-well);
+  box-shadow: inset 0 0 0 1px var(--pcs-line);
+  color: var(--pcs-ink);
+}
+.chat-message[data-pcs-theme] hr.vr {
+  height: 1.25em;
+  margin: 1px 2px;
+  border: none;
+  border-left: 1px solid var(--pcs-line);
+}
+
+.chat-message[data-pcs-theme] .message-content :is(.card-buttons, .message-buttons, .damage-application, .persistent-damage-recovery) button {
+  border: 1px solid var(--pcs-line);
+  border-radius: 3px;
+  background: var(--pcs-well);
+  box-shadow: none;
+  color: var(--pcs-ink);
+  text-shadow: none;
+
+  &:hover {
+    border-color: var(--pcs-accent);
+    background: var(--pcs-hover);
+  }
+  &:focus-visible { outline: 2px solid var(--pcs-accent); }
+}
+
+/* Dice */
+.chat-message[data-pcs-theme] .dice-roll {
+  .dice-formula, .dice-total {
+    border: 1px solid var(--pcs-line);
+    border-radius: 3px;
+    background: var(--pcs-well);
+    box-shadow: none;
+    color: var(--pcs-ink);
+  }
+  .dice-formula[data-visibility="gm"] {
+    background: var(--visibility-gm-bg);
+    outline: none;
+    border-style: dotted;
+  }
+  .dice-total {
+    font-family: var(--serif); /* Cinzel's numerals are uneven */
+    font-size: 1.35rem;
+  }
+  .dice-total.success { color: var(--pcs-critical); }
+  .dice-total.failure { color: var(--pcs-fumble); }
+  .dice-flavor, .part-formula, .part-total, .part-flavor { color: var(--pcs-dim); }
+}
+
+/*
+ * The system picks damage colours to be read on light paper. For dark themes keep each
+ * hue and lift it.
+ */
+.chat-message:is(
+  [data-pcs-theme="nightfall"], [data-pcs-theme="gilded"], [data-pcs-theme="crimson"], [data-pcs-theme="arcane"],
+  [data-pcs-theme="verdant"], [data-pcs-theme="frost"], [data-pcs-theme="obsidian"], [data-pcs-theme="stainedglass"],
+  [data-pcs-theme="contrast"]
+) {
+  .damage.color {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+    border-color: currentColor;
+    color: #cfcac2;
+
+    &.acid { color: #7fd35f; }
+    &.bleed { color: #ff8a94; }
+    &.cold { color: #9db8ff; }
+    &.electricity { color: #f0c94a; }
+    &.fire { color: #ff9a63; }
+    &.force { color: #cf9dff; }
+    &.mental { color: #f29ad9; }
+    &.poison { color: #b4cf75; }
+    &.sonic { color: #5fd6d6; }
+    &.spirit { color: #bdb6ee; }
+    &.vitality { color: #fff3b0; }
+    &.void { color: #b3a5cf; }
+    &:is(.chaotic) { color: #f58df5; }
+    &:is(.evil) { color: #bd97f0; }
+    &:is(.good) { color: #f0c96b; }
+    &:is(.lawful) { color: #dcb98a; }
+  }
+  .damage.color i[class^="fa-"] { color: inherit; }
+  .damage-application button > img { filter: invert(1); } /* two small black icons */
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Traits                                                           */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Item cards name a trait in data-trait, checks and actions in data-slug. The rest keep the
+ * system's colour. White text on every colour here is at least 4.5:1; test/ checks it.
+ */
+.chat-message[data-pcs-flags~="traits"] .tags .tag:not(.tag_transparent, .rarity) {
+  --t: var(--color-bg-trait);
+  background-color: var(--t);
+  border-color: color-mix(in srgb, var(--t) 55%, #fff);
+  color: #fff;
+
+  &:is([data-trait="arcane"], [data-slug="arcane"]) { --t: #3a55b0; }
+  &:is([data-trait="divine"], [data-slug="divine"]) { --t: #8f6a10; }
+  &:is([data-trait="occult"], [data-slug="occult"]) { --t: #7a3f9e; }
+  &:is([data-trait="primal"], [data-slug="primal"]) { --t: #2f7d42; }
+
+  &:is([data-trait="focus"], [data-slug="focus"], [data-trait="cantrip"], [data-slug="cantrip"]) { --t: #55555c; }
+  &:is([data-trait="fortune"], [data-slug="fortune"]) { --t: #a35c00; }
+  &:is([data-trait="misfortune"], [data-slug="misfortune"]) { --t: #4b2a5e; }
+  &:is([data-trait="concentrate"], [data-slug="concentrate"]) { --t: #7d5a0a; }
+  &:is([data-trait="manipulate"], [data-slug="manipulate"]) { --t: #6b4423; }
+  &:is([data-trait="attack"], [data-slug="attack"]) { --t: #a32020; }
+  &:is([data-trait="move"], [data-slug="move"]) { --t: #2a6a86; }
+  &:is([data-trait="stance"], [data-slug="stance"], [data-trait="flourish"], [data-slug="flourish"],
+       [data-trait="press"], [data-slug="press"], [data-trait="open"], [data-slug="open"]) { --t: #8a3560; }
+
+  &:is([data-trait="acid"], [data-slug="acid"], [data-trait="poison"], [data-slug="poison"]) { --t: #4b7313; }
+  &:is([data-trait="cold"], [data-slug="cold"], [data-trait="water"], [data-slug="water"]) { --t: #23719e; }
+  &:is([data-trait="electricity"], [data-slug="electricity"], [data-trait="light"], [data-slug="light"]) { --t: #846600; }
+  &:is([data-trait="fire"], [data-slug="fire"]) { --t: #b3400c; }
+  &:is([data-trait="sonic"], [data-slug="sonic"], [data-trait="air"], [data-slug="air"]) { --t: #0d7479; }
+  &:is([data-trait="earth"], [data-slug="earth"], [data-trait="metal"], [data-slug="metal"]) { --t: #6e5b45; }
+  &:is([data-trait="wood"], [data-slug="wood"], [data-trait="plant"], [data-slug="plant"]) { --t: #4a7030; }
+  &:is([data-trait="force"], [data-slug="force"], [data-trait="spirit"], [data-slug="spirit"]) { --t: #5b4bb5; }
+  &:is([data-trait="mental"], [data-slug="mental"], [data-trait="emotion"], [data-slug="emotion"]) { --t: #a03482; }
+  &:is([data-trait="fear"], [data-slug="fear"], [data-trait="void"], [data-slug="void"],
+       [data-trait="death"], [data-slug="death"], [data-trait="shadow"], [data-slug="shadow"]) { --t: #35303f; }
+  &:is([data-trait="healing"], [data-slug="healing"], [data-trait="vitality"], [data-slug="vitality"]) { --t: #1f7a63; }
+  &:is([data-trait="holy"], [data-slug="holy"]) { --t: #8a6d1f; }
+  &:is([data-trait="unholy"], [data-slug="unholy"]) { --t: #5c1030; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Outcomes, compact                                                */
+/* ------------------------------------------------------------------ */
+
+.chat-message[data-pcs-outcome="criticalSuccess"] { --pcs-outcome: var(--pcs-critical); }
+.chat-message[data-pcs-outcome="success"] { --pcs-outcome: var(--pcs-success); }
+.chat-message[data-pcs-outcome="failure"] { --pcs-outcome: var(--pcs-failure); }
+.chat-message[data-pcs-outcome="criticalFailure"] { --pcs-outcome: var(--pcs-fumble); }
+
+.chat-message[data-pcs-outcome] .dice-roll .dice-total {
+  border-color: var(--pcs-outcome);
+  background: color-mix(in srgb, var(--pcs-outcome) 16%, var(--pcs-well));
+}
+/* The roll that a reroll threw away did not have this result. */
+.chat-message[data-pcs-outcome] .reroll-discard .dice-roll .dice-total {
+  border-color: var(--pcs-line);
+  background: var(--pcs-well);
+}
+.chat-message:is([data-pcs-outcome="criticalSuccess"], [data-pcs-outcome="criticalFailure"]) {
+  box-shadow: 0 0 0 2px var(--pcs-outcome), 0 1px 3px rgb(0 0 0 / 45%);
+}
+
+.chat-message[data-pcs-theme][data-pcs-flags~="compact"] {
+  --pcs-portrait: 30px;
+  --pcs-icon: 24px;
+  --pcs-pad: 5px 8px 6px;
+  --pcs-band-pad: 3px;
+  --pcs-name-size: 0.8125rem;
+}
+.chat-message[data-pcs-flags~="compact"] > .message-header .user {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.6875rem;
+}
+.chat-message[data-pcs-flags~="compact"] .chat-card .card-header {
+  min-height: 0;
+
+  h3 { font-size: 1rem; }
+}

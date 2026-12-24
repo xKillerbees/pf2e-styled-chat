@@ -1,0 +1,53 @@
+{
+  "PF2E_STYLED_CHAT": {
+    "settings": {
+      "theme": {
+        "name": "Chat theme",
+        "hint": "The look of chat messages. Applies to you only, and changes straight away."
+      },
+      "playerColour": {
+        "name": "Player colours",
+        "hint": "How a message shows whose it is. A character's message uses the colour of the player who owns them.",
+        "auto": "Whatever suits the theme",
+        "band": "Fill the header",
+        "accent": "A thin edge and portrait frame"
+      },
+      "traits": {
+        "name": "Colour traits by kind",
+        "hint": "Gives traditions, energy types, actions and so on their own colours. Off, traits keep the system's dark red."
+      },
+      "outcomes": {
+        "name": "Highlight degrees of success",
+        "hint": "Tints a check's total by its result, and frames critical successes and failures. Never shows a result that the GM has hidden from you."
+      },
+      "compact": {
+        "name": "Compact messages",
+        "hint": "Smaller portraits and tighter spacing, to fit more messages on screen."
+      }
+    },
+    "groups": {
+      "main": "Player colours",
+      "sheetDark": "Character sheet, dark",
+      "sheetLight": "Character sheet, light",
+      "extra": "More"
+    },
+    "themes": {
+      "classic": "Player Colours",
+      "nightfall": "Player Colours, Night",
+      "gilded": "Gilded",
+      "crimson": "Crimson",
+      "arcane": "Arcane",
+      "verdant": "Verdant",
+      "frost": "Frost",
+      "obsidian": "Obsidian",
+      "parchment": "Parchment",
+      "rulebook": "Rulebook",
+      "marble": "Marble",
+      "stainedglass": "Stained Glass",
+      "waxseal": "Wax Seal",
+      "journal": "Field Journal",
+      "contrast": "High Contrast"
+    },
+    "dorako": "PF2e Styled Chat: Dorako UI is also theming chat messages, and the two will clash. Set both of Dorako UI's chat message themes to \"No theme\"."
+  }
+}
