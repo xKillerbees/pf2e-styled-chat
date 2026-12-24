@@ -2,13 +2,18 @@
 
 Themes for chat messages in the Pathfinder 2e system for Foundry VTT (v13 and v14).
 
-![All fifteen themes](screenshots/themes.png)
+![All the themes](screenshots/themes.png)
 
 ## Themes
 
 - **Player Colours** (default): parchment, with the header in the colour of the character's player. **Player Colours, Night** is the same on a dark page.
 - **To match [PF2e Styled Character Sheet](https://github.com/xKillerbees/pf2e-styled-character-sheet):** Gilded, Crimson, Arcane, Verdant, Frost, Obsidian, Parchment, Rulebook, Marble.
 - **More:** Stained Glass, Wax Seal, Field Journal, High Contrast.
+- **Inspired by [PF2e Dorako UI](https://github.com/Dorako/pf2e-dorako-ui):** Baldur's Gate (Brown and Blue), Foundry Dusk, Discord (Dark and Light), Crusade (its Wrath of the Righteous palette) and Exile (Path of Exile). Its two D&D 5e themes are close to the two Player Colours themes here.
+
+Enemies can have a theme of their own:
+
+![The opposition in Crimson](screenshots/opposition.png)
 
 ## Settings
 
@@ -17,6 +22,7 @@ All are per user and apply at once, without a reload.
 | Setting | What it does |
 | --- | --- |
 | Chat theme | One of the themes above |
+| Opposition theme | A different theme for enemies: hostile tokens, or actors in the opposition alliance if there is no token. Secret dispositions are never given away |
 | Player colours | Fill the header, show a thin edge, or whatever suits the theme |
 | Colour traits by kind | Traditions, energy types, actions and so on get their own colours |
 | Highlight degrees of success | Tints a check's total and frames criticals. Results the GM has hidden stay hidden |
@@ -36,4 +42,4 @@ Set both of Dorako UI's chat message themes to "No theme", or the two will clash
 
 ## Credits
 
-The default theme's look is inspired by [PF2e Dorako UI](https://github.com/Dorako/pf2e-dorako-ui) by Dorako; no code or art is taken from it. Cinzel is under the SIL Open Font License (`fonts/OFL-Cinzel.txt`). The module is MIT licensed.
+The default theme's look, and the palettes of the themes listed as inspired by it, come from [PF2e Dorako UI](https://github.com/Dorako/pf2e-dorako-ui), copyright (c) 2022 Dorako, MIT licensed. Its art is not included. Baldur's Gate, Discord, Foundry and the other names belong to their owners, who have nothing to do with this module. Cinzel is under the SIL Open Font License (`fonts/OFL-Cinzel.txt`). The module is MIT licensed.

@@ -94,9 +94,9 @@ async function open(isGM) {
     const add = (n, f) => (hooks[n] ??= []).push(f);
     window.call = (n, ...a) => (hooks[n] ?? []).forEach((f) => f(...a));
     window.Hooks = { on: add, once: add };
-    window.CONST = { CHAT_MESSAGE_STYLES: { OTHER: 0, OOC: 1, IC: 2 }, DEFAULT_TOKEN: "icons/svg/mystery-man.svg", DOCUMENT_OWNERSHIP_LEVELS: { OWNER: 3 } };
+    window.CONST = { TOKEN_DISPOSITIONS: { SECRET: -2, HOSTILE: -1, NEUTRAL: 0, FRIENDLY: 1 }, CHAT_MESSAGE_STYLES: { OTHER: 0, OOC: 1, IC: 2 }, DEFAULT_TOKEN: "icons/svg/mystery-man.svg", DOCUMENT_OWNERSHIP_LEVELS: { OWNER: 3 } };
     window.foundry = { applications: { instances: new Map() } };
-    const lotus = { id: "lotus", ownership: { p1: 3 } }, ogre = { id: "ogre", ownership: {} };
+    const lotus = { id: "lotus", alliance: "party", ownership: { p1: 3 } }, ogre = { id: "ogre", alliance: "opposition", ownership: {} };
     const gm = { id: "gm", name: "Robert", isGM: true, avatar: "avatar.svg", color: { css: "#dd0000" } };
     const p1 = { id: "p1", name: "Sam", isGM: false, avatar: "avatar.svg", color: { css: "#2e9b1f" }, character: null };
     const m = (id, speakerActor, style, isRoll) => ({ id, author: gm, speakerActor, style, isRoll, isContentVisible: true, flags: {} });
@@ -175,6 +175,33 @@ check(await gm.evaluate(() => {
   return rules.length > 30 && rules.every((x) => !document.querySelector(`#outside :is(${x.selectorText.replace(/::before/g, "")})`) && /^\.chat-message(\[data-pcs-|:is\(\s*\[data-pcs-)/.test(x.selectorText));
 }), "every rule is limited to themed chat messages");
 check(await gm.evaluate(() => document.fonts.check('600 16px Eczar') && [...document.fonts].some((f) => /Eczar/.test(f.family) && f.status === "loaded")), "the system's own fonts loaded in this preview");
+
+const themeOf = (id, disposition) => gm.evaluate(([id, d]) => {
+  const x = game.messages.get(id), html = document.querySelector(`[data-message-id="${id}"]`);
+  x.token = d === undefined ? null : { disposition: d };
+  call("renderChatMessageHTML", x, html);
+  return `${html.dataset.pcsTheme}/${html.dataset.pcsBand}`;
+}, [id, disposition]);
+check((await themeOf("hidden")) === "classic/player", "by default the opposition looks like everyone else");
+await gm.evaluate(() => game.settings.set("", "oppositionTheme", "crimson"));
+check((await themeOf("hidden")) === "crimson/theme" && (await themeOf("hidden", -1)) === "crimson/theme", "the opposition can have its own theme");
+check((await themeOf("card")) === "classic/player" && (await themeOf("ooc")) === "classic/player", "the party and players keep theirs");
+check((await themeOf("hidden", -2)) === "classic/player", "a secret disposition is not given away");
+check((await themeOf("hidden", 1)) === "classic/player", "a token the GM made friendly is not opposition");
+await themeOf("hidden");
+await writeFile(path.join(root, "screenshots/opposition.png"), await gm.locator(".chat-log").screenshot());
+const grouped = await gm.evaluate(() => {
+  const root = document.createElement("div");
+  for (const key of ["theme", "oppositionTheme"]) {
+    const s = document.createElement("select"); s.name = `pf2e-styled-chat.${key}`;
+    for (const v of Object.keys(game.settings.settings.get(key).choices)) s.add(new Option(v, v));
+    s.value = game.settings.get("", key); root.append(s);
+  }
+  call("renderSettingsConfig", {}, root);
+  return [...root.children].map((s) => `${s.value}:${s.querySelectorAll("optgroup").length}:${s.options.length}`).join(" ");
+});
+check(grouped === `classic:5:${slugs.length} crimson:5:${slugs.length + 1}`, `settings menus are grouped and keep their value (${grouped})`);
+await gm.evaluate(() => game.settings.set("", "oppositionTheme", "same"));
 
 const cost = await gm.evaluate(() => {
   const x = game.messages.get("crit"), html = document.querySelector('[data-message-id="crit"]'), t = performance.now();

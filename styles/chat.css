@@ -66,7 +66,8 @@
 .chat-message:is(
   [data-pcs-theme="nightfall"], [data-pcs-theme="gilded"], [data-pcs-theme="crimson"], [data-pcs-theme="arcane"],
   [data-pcs-theme="verdant"], [data-pcs-theme="frost"], [data-pcs-theme="obsidian"], [data-pcs-theme="stainedglass"],
-  [data-pcs-theme="contrast"]
+  [data-pcs-theme="contrast"], [data-pcs-theme="bgbrown"], [data-pcs-theme="bgblue"], [data-pcs-theme="foundry2"],
+  [data-pcs-theme="discorddark"], [data-pcs-theme="exile"]
 ) {
   --pcs-scheme: dark;
   --pcs-critical: #63cb7d;
@@ -225,6 +226,125 @@
   --pcs-success: #8fc7ff;
   --pcs-failure: #ffb066;
   --pcs-fumble: #ff9a9a;
+}
+
+/*
+ * After the themes of PF2e Dorako UI, which took them from games and apps. Its D&D 5e pair
+ * is not here because "classic" and "nightfall" already look much like them.
+ */
+
+/* Baldur's Gate 3: bronze frame, and the player's colour glowing down from the top. */
+.chat-message:is([data-pcs-theme="bgbrown"], [data-pcs-theme="bgblue"]) {
+  --pcs-paper:
+    linear-gradient(to right, var(--outer), var(--inner) 50%, var(--outer)) padding-box,
+    linear-gradient(to right, var(--rim-outer), var(--rim-inner) 50%, var(--rim-outer)) border-box;
+  --pcs-solid: var(--inner);
+  --pcs-ink: #efe6d8;
+  --pcs-dim: #d1c9b9;
+  --pcs-accent: #ecc090;
+  --pcs-title: #fafafa;
+  --pcs-edge: transparent; /* lets the bronze behind it show */
+  --pcs-well: #00000040;
+  --pcs-hover: #ffffff1f;
+  --pcs-band: linear-gradient(color-mix(in srgb, var(--pcs-player) 42%, transparent), transparent);
+  --pcs-band-ink: #fafafa;
+  --pcs-radius: 3px;
+}
+.chat-message[data-pcs-theme="bgbrown"] {
+  --inner: #241d16; --outer: #1b1a19; --rim-inner: #ab7743; --rim-outer: #7b542e;
+  --pcs-line: #7b542e;
+}
+.chat-message[data-pcs-theme="bgblue"] {
+  --inner: #182830; --outer: #151e29; --rim-inner: #a16a37; --rim-outer: #4a2e18;
+  --pcs-line: #48606a;
+  --pcs-fumble: #f59a9a;
+}
+
+/* Foundry's own dusk purples and ember orange. */
+.chat-message[data-pcs-theme="foundry2"] {
+  --pcs-paper: radial-gradient(120% 60px at 50% 100%, #5d142b66, transparent), #14111c;
+  --pcs-solid: #14111c;
+  --pcs-ink: #efe6d8;
+  --pcs-dim: #d0b8a3;
+  --pcs-accent: #ee9b3a;
+  --pcs-title: #f7f3e8;
+  --pcs-line: #584a75;
+  --pcs-edge: #302831;
+  --pcs-well: #b1a0d41c;
+  --pcs-hover: #c9593f80;
+  --pcs-band: linear-gradient(#302831, #221c29);
+  --pcs-band-ink: #e7d1b1;
+  --pcs-radius: 5px;
+}
+
+/* Discord: flat, plain, no header line. */
+.chat-message:is([data-pcs-theme="discorddark"], [data-pcs-theme="discordlight"]) {
+  --pcs-paper: var(--pcs-solid);
+  --pcs-band: none;
+  --pcs-radius: 8px;
+  --pcs-name-font: var(--sans-serif);
+  --pcs-title-font: var(--sans-serif);
+}
+.chat-message[data-pcs-theme="discorddark"] {
+  --pcs-solid: #313338;
+  --pcs-ink: #dcdee1;
+  --pcs-dim: #b6bac0;
+  --pcs-accent: #a5acff;
+  --pcs-title: #fff;
+  --pcs-line: #4b4c4f;
+  --pcs-edge: #1e1f22;
+  --pcs-well: #2b2d31;
+  --pcs-hover: #4952bd;
+  --pcs-band-ink: #fff;
+  --pcs-fumble: #ffaaaa;
+}
+.chat-message[data-pcs-theme="discordlight"] {
+  --pcs-solid: #fff;
+  --pcs-ink: #313338;
+  --pcs-dim: #51535b;
+  --pcs-accent: #4952bd;
+  --pcs-title: #1e1f22;
+  --pcs-line: #c5c9cd;
+  --pcs-edge: #c5c9cd;
+  --pcs-well: #f2f3f5;
+  --pcs-hover: #e6e8fc;
+}
+.chat-message:is([data-pcs-theme="discorddark"], [data-pcs-theme="discordlight"]) > .message-header {
+  &::before { border-bottom-color: transparent; }
+  .portrait img { border-radius: 50%; }
+}
+
+/* Pathfinder: Wrath of the Righteous: worn paper, dark blue ink, plum. */
+.chat-message[data-pcs-theme="crusade"] {
+  --pcs-paper: radial-gradient(130% 100% at 50% 45%, #f6f1e4 55%, #d3cab4);
+  --pcs-solid: #efe9da;
+  --pcs-ink: #2c2e3c;
+  --pcs-dim: #54524a;
+  --pcs-accent: #7e4a34;
+  --pcs-title: #612e34;
+  --pcs-line: #a99f88;
+  --pcs-edge: #393748;
+  --pcs-well: #ffffff80;
+  --pcs-band: linear-gradient(#5a475a, #443546);
+  --pcs-band-ink: #f3ebee;
+  --pcs-radius: 1px;
+}
+
+/* Path of Exile: near-black and tarnished gold. */
+.chat-message[data-pcs-theme="exile"] {
+  --pcs-paper: linear-gradient(#0f0f0f, #141310);
+  --pcs-solid: #0f0f0f;
+  --pcs-ink: #dfcf99;
+  --pcs-dim: #aa9e82;
+  --pcs-accent: #f2c462;
+  --pcs-title: #e9cf9f;
+  --pcs-line: #75511d;
+  --pcs-edge: #734e32;
+  --pcs-well: #26231b;
+  --pcs-hover: #4a3d20;
+  --pcs-band: linear-gradient(#332f24, #1b1914);
+  --pcs-band-ink: #e9cf9f;
+  --pcs-radius: 0px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -482,6 +602,12 @@
 .chat-message[data-pcs-theme="waxseal"][data-pcs-band="theme"] {
   border-left: 1px solid var(--pcs-edge) !important; /* the seal shows it instead */
 }
+.chat-message:is([data-pcs-theme="bgbrown"], [data-pcs-theme="bgblue"]) {
+  border-width: 2px !important;
+}
+.chat-message:is([data-pcs-theme="bgbrown"], [data-pcs-theme="bgblue"])[data-pcs-band="theme"]:not(.whisper, .blind) {
+  border-left: 2px solid transparent !important; /* the glow shows it instead */
+}
 .chat-message[data-pcs-theme="waxseal"] > .message-header .portrait img {
   box-sizing: border-box;
   border: 3px solid var(--pcs-player);
@@ -631,7 +757,8 @@
 .chat-message:is(
   [data-pcs-theme="nightfall"], [data-pcs-theme="gilded"], [data-pcs-theme="crimson"], [data-pcs-theme="arcane"],
   [data-pcs-theme="verdant"], [data-pcs-theme="frost"], [data-pcs-theme="obsidian"], [data-pcs-theme="stainedglass"],
-  [data-pcs-theme="contrast"]
+  [data-pcs-theme="contrast"], [data-pcs-theme="bgbrown"], [data-pcs-theme="bgblue"], [data-pcs-theme="foundry2"],
+  [data-pcs-theme="discorddark"], [data-pcs-theme="exile"]
 ) {
   .damage.color {
     background-color: color-mix(in srgb, currentColor 14%, transparent);

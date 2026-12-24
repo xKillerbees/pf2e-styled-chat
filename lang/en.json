@@ -5,6 +5,11 @@
         "name": "Chat theme",
         "hint": "The look of chat messages. Applies to you only, and changes straight away."
       },
+      "oppositionTheme": {
+        "name": "Opposition theme",
+        "hint": "A different theme for messages from the party's enemies: hostile tokens, and otherwise actors in the opposition alliance. Tokens with a secret disposition use the normal theme.",
+        "same": "Same as everyone else"
+      },
       "playerColour": {
         "name": "Player colours",
         "hint": "How a message shows whose it is. A character's message uses the colour of the player who owns them.",
@@ -29,7 +34,8 @@
       "main": "Player colours",
       "sheetDark": "Character sheet, dark",
       "sheetLight": "Character sheet, light",
-      "extra": "More"
+      "extra": "More",
+      "dorako": "Inspired by Dorako UI"
     },
     "themes": {
       "classic": "Player Colours",
@@ -46,7 +52,14 @@
       "stainedglass": "Stained Glass",
       "waxseal": "Wax Seal",
       "journal": "Field Journal",
-      "contrast": "High Contrast"
+      "contrast": "High Contrast",
+      "bgbrown": "Baldur's Gate, Brown",
+      "bgblue": "Baldur's Gate, Blue",
+      "foundry2": "Foundry Dusk",
+      "discorddark": "Discord, Dark",
+      "discordlight": "Discord, Light",
+      "crusade": "Crusade",
+      "exile": "Exile"
     },
     "dorako": "PF2e Styled Chat: Dorako UI is also theming chat messages, and the two will clash. Set both of Dorako UI's chat message themes to \"No theme\"."
   }

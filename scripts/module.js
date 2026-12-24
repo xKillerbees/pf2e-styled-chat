@@ -19,9 +19,12 @@ export const THEME_GROUPS = {
   sheetDark: ["gilded", "crimson", "arcane", "verdant", "frost", "obsidian"],
   sheetLight: ["parchment", "rulebook", "marble"],
   extra: ["stainedglass", "waxseal", "journal", "contrast"],
+  dorako: ["bgbrown", "bgblue", "foundry2", "discorddark", "discordlight", "crusade", "exile"],
 };
 const THEMES = Object.values(THEME_GROUPS).flat();
 const DEFAULT_THEME = "classic";
+/** The opposition theme that means "no different from everyone else". */
+const SAME = "same";
 
 /** Themes designed around a header filled with the player's colour. */
 const BAND_THEMES = new Set(["classic", "nightfall", "stainedglass"]);
@@ -31,15 +34,24 @@ const DEGREES = ["criticalSuccess", "success", "failure", "criticalFailure"];
 const DEGREE_SELECTOR = DEGREES.map((d) => `.degree-of-success .${d}`).join(",");
 
 /** Attributes shared by every message, worked out when a setting changes and not per message. */
-const look = { theme: DEFAULT_THEME, band: "player", flags: "", outcomes: true };
+const look = {
+  standard: { theme: DEFAULT_THEME, band: "player" },
+  opposition: { theme: DEFAULT_THEME, band: "player" },
+  flags: "",
+  outcomes: true,
+};
 
 function readSettings() {
   const get = (key) => game.settings.get(MODULE_ID, key);
-  const theme = get("theme");
-  look.theme = THEMES.includes(theme) ? theme : DEFAULT_THEME;
   const mode = get("playerColour");
-  const fill = mode === "band" || (mode === "auto" && BAND_THEMES.has(look.theme));
-  look.band = fill ? "player" : "theme";
+  const resolve = (theme) => {
+    const fill = mode === "band" || (mode === "auto" && BAND_THEMES.has(theme));
+    return { theme, band: fill ? "player" : "theme" };
+  };
+  const theme = get("theme");
+  look.standard = resolve(THEMES.includes(theme) ? theme : DEFAULT_THEME);
+  const opposition = get("oppositionTheme");
+  look.opposition = THEMES.includes(opposition) ? resolve(opposition) : look.standard;
   look.flags = ["traits", "compact"].filter(get).join(" ");
   look.outcomes = get("outcomes");
 }
@@ -84,6 +96,19 @@ function visibleOutcome(message, html) {
   return DEGREES.find((d) => node.classList.contains(d)) ?? null;
 }
 
+/**
+ * Whether a message comes from the party's enemies. A token's disposition decides, as the GM
+ * may have changed it from what the actor's alliance implies. A secret disposition counts as
+ * not opposed, so that the theme never gives it away.
+ */
+export function isOpposition(message) {
+  const actor = message.speakerActor;
+  if (!actor) return false;
+  const disposition = message.token?.disposition;
+  if (disposition !== undefined) return disposition === CONST.TOKEN_DISPOSITIONS.HOSTILE;
+  return actor.alliance === "opposition";
+}
+
 /** Messages other modules draw as banners rather than as messages. */
 function isBanner(message) {
   const flags = message.flags ?? {};
@@ -100,8 +125,9 @@ function applyLook(message, html) {
   const data = html.dataset;
   const colour = String((playerOf(message.speakerActor) ?? message.author)?.color?.css ?? FALLBACK_COLOUR);
   html.style.setProperty("--pcs-player", colour);
-  data.pcsTheme = look.theme;
-  data.pcsBand = look.band;
+  const { theme, band } = isOpposition(message) ? look.opposition : look.standard;
+  data.pcsTheme = theme;
+  data.pcsBand = band;
   data.pcsInk = inkFor(colour);
   data.pcsFlags = look.flags;
   const outcome = look.outcomes ? visibleOutcome(message, html) : null;
@@ -159,8 +185,10 @@ Hooks.once("init", () => {
       ...extra,
     });
 
-  register("theme", String, DEFAULT_THEME, {
-    choices: Object.fromEntries(THEMES.map((slug) => [slug, label(`themes.${slug}`)])),
+  const themes = Object.fromEntries(THEMES.map((slug) => [slug, label(`themes.${slug}`)]));
+  register("theme", String, DEFAULT_THEME, { choices: themes });
+  register("oppositionTheme", String, SAME, {
+    choices: { [SAME]: label("settings.oppositionTheme.same"), ...themes },
   });
   register("playerColour", String, "auto", {
     choices: Object.fromEntries(["auto", "band", "accent"].map((m) => [m, label(`settings.playerColour.${m}`)])),
@@ -183,8 +211,13 @@ Hooks.on("updateUser", (_user, changes) => {
 /** Lists the themes under headings, which the setting's plain list of choices cannot express. */
 Hooks.on("renderSettingsConfig", (_app, element) => {
   const root = element instanceof HTMLElement ? element : element?.[0];
-  const select = root?.querySelector(`select[name="${MODULE_ID}.theme"]`);
-  if (!select || select.querySelector("optgroup")) return;
+  for (const key of ["theme", "oppositionTheme"]) {
+    const select = root?.querySelector(`select[name="${MODULE_ID}.${key}"]`);
+    if (select && !select.querySelector("optgroup")) groupThemes(select);
+  }
+});
+
+function groupThemes(select) {
   const options = new Map([...select.options].map((o) => [o.value, o]));
   const selected = select.value;
   for (const [group, slugs] of Object.entries(THEME_GROUPS)) {
@@ -194,7 +227,7 @@ Hooks.on("renderSettingsConfig", (_app, element) => {
     select.append(optgroup);
   }
   select.value = selected;
-});
+}
 
 Hooks.once("ready", () => {
   if (!game.modules.get("pf2e-dorako-ui")?.active) return;
