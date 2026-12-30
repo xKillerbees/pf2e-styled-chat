@@ -25,6 +25,8 @@ const THEMES = Object.values(THEME_GROUPS).flat();
 const DEFAULT_THEME = "classic";
 /** The opposition theme that means "no different from everyone else". */
 const SAME = "same";
+/** The theme that means the message is left as Foundry and PF2e made it. */
+const NO_THEME = "none";
 
 /** Themes designed around a header filled with the player's colour. */
 const BAND_THEMES = new Set(["classic", "nightfall", "stainedglass"]);
@@ -44,14 +46,16 @@ const look = {
 function readSettings() {
   const get = (key) => game.settings.get(MODULE_ID, key);
   const mode = get("playerColour");
+  // Null for no theme.
   const resolve = (theme) => {
+    if (theme === NO_THEME) return null;
+    if (!THEMES.includes(theme)) theme = DEFAULT_THEME;
     const fill = mode === "band" || (mode === "auto" && BAND_THEMES.has(theme));
     return { theme, band: fill ? "player" : "theme" };
   };
-  const theme = get("theme");
-  look.standard = resolve(THEMES.includes(theme) ? theme : DEFAULT_THEME);
+  look.standard = resolve(get("theme"));
   const opposition = get("oppositionTheme");
-  look.opposition = THEMES.includes(opposition) ? resolve(opposition) : look.standard;
+  look.opposition = opposition === NO_THEME || THEMES.includes(opposition) ? resolve(opposition) : look.standard;
   look.flags = ["traits", "compact"].filter(get).join(" ");
   look.outcomes = get("outcomes");
 }
@@ -119,25 +123,34 @@ function isBanner(message) {
   );
 }
 
+/** Takes everything this module adds off a message. */
+function removeLook(html) {
+  for (const key of ["pcsTheme", "pcsBand", "pcsInk", "pcsFlags", "pcsOutcome"]) delete html.dataset[key];
+  html.style.removeProperty("--pcs-player");
+  html.querySelector(".pcs-avatar")?.remove();
+}
+
 /** Puts the current look on a message. Safe to repeat, which is how settings apply live. */
 function applyLook(message, html) {
   if (isBanner(message)) return;
+  const current = isOpposition(message) ? look.opposition : look.standard;
+  if (!current) return removeLook(html);
   const data = html.dataset;
   const colour = String((playerOf(message.speakerActor) ?? message.author)?.color?.css ?? FALLBACK_COLOUR);
   html.style.setProperty("--pcs-player", colour);
-  const { theme, band } = isOpposition(message) ? look.opposition : look.standard;
-  data.pcsTheme = theme;
-  data.pcsBand = band;
+  data.pcsTheme = current.theme;
+  data.pcsBand = current.band;
   data.pcsInk = inkFor(colour);
   data.pcsFlags = look.flags;
   const outcome = look.outcomes ? visibleOutcome(message, html) : null;
   if (outcome) data.pcsOutcome = outcome;
   else delete data.pcsOutcome;
+  addAvatar(message, html);
 }
 
 /** PF2e gives messages from a character a portrait. The rest get their author's avatar. */
 function addAvatar(message, html) {
-  if (isBanner(message) || !message.isContentVisible) return;
+  if (!message.isContentVisible) return;
   const isOOC = message.style === CONST.CHAT_MESSAGE_STYLES.OOC;
   if (message.speakerActor && !isOOC) return;
   const src = message.author?.avatar;
@@ -185,7 +198,10 @@ Hooks.once("init", () => {
       ...extra,
     });
 
-  const themes = Object.fromEntries(THEMES.map((slug) => [slug, label(`themes.${slug}`)]));
+  const themes = {
+    [NO_THEME]: label("settings.theme.none"),
+    ...Object.fromEntries(THEMES.map((slug) => [slug, label(`themes.${slug}`)])),
+  };
   register("theme", String, DEFAULT_THEME, { choices: themes });
   register("oppositionTheme", String, SAME, {
     choices: { [SAME]: label("settings.oppositionTheme.same"), ...themes },
@@ -199,10 +215,7 @@ Hooks.once("init", () => {
   readSettings();
 });
 
-Hooks.on("renderChatMessageHTML", (message, html) => {
-  applyLook(message, html);
-  addAvatar(message, html);
-});
+Hooks.on("renderChatMessageHTML", applyLook);
 
 Hooks.on("updateUser", (_user, changes) => {
   if ("color" in changes || "character" in changes) refresh();
@@ -231,6 +244,7 @@ function groupThemes(select) {
 
 Hooks.once("ready", () => {
   if (!game.modules.get("pf2e-dorako-ui")?.active) return;
+  if (!look.standard && !look.opposition) return;
   const themed = ["standard", "opposition"].some((kind) => {
     const key = `theme.chat-message-${kind}-theme`;
     if (!game.settings.settings.has(`pf2e-dorako-ui.${key}`)) return false;

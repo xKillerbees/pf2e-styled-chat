@@ -514,8 +514,8 @@
     overflow: hidden;
     color: inherit;
     font: 600 var(--pcs-name-size, 1rem) / 1.35 var(--pcs-name-font);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .message-metadata {
     grid-area: details;

@@ -200,8 +200,21 @@ const grouped = await gm.evaluate(() => {
   call("renderSettingsConfig", {}, root);
   return [...root.children].map((s) => `${s.value}:${s.querySelectorAll("optgroup").length}:${s.options.length}`).join(" ");
 });
-check(grouped === `classic:5:${slugs.length} crimson:5:${slugs.length + 1}`, `settings menus are grouped and keep their value (${grouped})`);
+check(grouped === `classic:5:${slugs.length + 1} crimson:5:${slugs.length + 2}`, `settings menus are grouped and keep their value (${grouped})`);
 await gm.evaluate(() => game.settings.set("", "oppositionTheme", "same"));
+
+// With no theme, a message must be exactly as it was before this module touched it.
+const traces = () => gm.evaluate(() => [...document.querySelectorAll(".chat-message")].filter((e) => Object.keys(e.dataset).some((k) => k.startsWith("pcs")) || e.style.getPropertyValue("--pcs-player") || e.querySelector(".pcs-avatar")).length);
+const themed = await traces();
+await gm.evaluate(() => game.settings.set("", "theme", "none"));
+check(themed > 0 && (await traces()) === 0, "None leaves nothing of this module on any message");
+check((await themeOf("card")) === "undefined/undefined", "None applies to new messages");
+await gm.evaluate(() => game.settings.set("", "oppositionTheme", "crimson"));
+check((await themeOf("hidden")) === "crimson/theme" && (await themeOf("card")) === "undefined/undefined", "None can be used for the party alone");
+await gm.evaluate(() => { game.settings.set("", "theme", "classic"); game.settings.set("", "oppositionTheme", "none"); });
+check((await themeOf("hidden")) === "undefined/undefined" && (await themeOf("card")) === "classic/player", "or for the opposition alone");
+await gm.evaluate(() => game.settings.set("", "oppositionTheme", "same"));
+check((await traces()) === themed && (await gm.locator('[data-message-id="ooc"] .pcs-avatar').count()) === 1, "and a theme can be put back");
 
 const cost = await gm.evaluate(() => {
   const x = game.messages.get("crit"), html = document.querySelector('[data-message-id="crit"]'), t = performance.now();

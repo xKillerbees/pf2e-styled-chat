@@ -3,7 +3,8 @@
     "settings": {
       "theme": {
         "name": "Chat theme",
-        "hint": "The look of chat messages. Applies to you only, and changes straight away."
+        "hint": "The look of chat messages. Pick None for the standard look, as if this module were off. Applies to you only, and changes straight away.",
+        "none": "None (standard Foundry look)"
       },
       "oppositionTheme": {
         "name": "Opposition theme",

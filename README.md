@@ -17,11 +17,11 @@ Enemies can have a theme of their own:
 
 ## Settings
 
-All are per user and apply at once, without a reload.
+All are per user and apply at once, without a reload. **Don't like it?** Set *Chat theme* to *None (standard Foundry look)* and your chat goes back to normal. Nobody else's changes.
 
 | Setting | What it does |
 | --- | --- |
-| Chat theme | One of the themes above |
+| Chat theme | One of the themes above, or *None* for the standard Foundry and PF2e look |
 | Opposition theme | A different theme for enemies: hostile tokens, or actors in the opposition alliance if there is no token. Secret dispositions are never given away |
 | Player colours | Fill the header, show a thin edge, or whatever suits the theme |
 | Colour traits by kind | Traditions, energy types, actions and so on get their own colours |
