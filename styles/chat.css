@@ -712,7 +712,9 @@
   border-left: 1px solid var(--pcs-line);
 }
 
-.chat-message[data-pcs-theme] .message-content :is(.card-buttons, .message-buttons, .damage-application, .persistent-damage-recovery) button {
+/* Every button, wherever it is: the one to undo damage, and those that other modules add to a
+   roll, are in none of the usual containers. */
+.chat-message[data-pcs-theme] :is(.message-content, .flavor-text) button {
   border: 1px solid var(--pcs-line);
   border-radius: 3px;
   background: var(--pcs-well);
@@ -725,6 +727,7 @@
     background: var(--pcs-hover);
   }
   &:focus-visible { outline: 2px solid var(--pcs-accent); }
+  > i { color: inherit; }
 }
 
 /* Dice */

@@ -26,7 +26,7 @@ const CORE = `@layer core, system;
   :root{--font-size-10:.625rem;--font-size-12:.75rem;--font-size-14:.875rem;--font-size-16:1rem;--font-size-18:1.125rem;
     --color-text-primary:#191813;--color-cool-4:#302831;--color-light-1:#f7f3e8;--spacer-1:1px;--spacer-2:2px;--spacer-3:3px;--spacer-4:4px;--spacer-5:5px}
   .flexrow{display:flex;flex-wrap:wrap} .flexrow>*{flex:1} .flexcol{display:flex;flex-direction:column}
-  img{border:1px solid #000;max-width:100%} button{width:100%;min-height:28px;border:1px solid #777;cursor:pointer}
+  img{border:1px solid #000;max-width:100%} button{width:100%;min-height:28px;border:1px solid #777;cursor:pointer} button,button i{color:#191813}
   .chat-log{width:292px;display:flex;flex-direction:column;gap:7px;padding:8px;margin:0;list-style:none}
   .chat-message{padding:8px;margin:0;font-size:14px;color:#111;background:#ddd;border:2px solid #777;border-radius:6px}
   .message-header{line-height:20px} .message-metadata{flex:0 0 auto;text-align:right;font-size:12px}
@@ -54,9 +54,12 @@ const card = `<div class="pf2e chat-card item-card"><header class="card-header f
  <h3>Perfect Strike <span class="action-glyph">R</span></h3><h4 class="rank">Focus 5</h4><section class="tags paizo-style">${["primal", "focus", "fortune", "concentrate"].map((t) => tag(t)).join("")}</section></header>
  <section class="card-content"><p><strong>Trigger</strong> You miss a Strike with an unarmed attack.</p><hr><p>You call upon insight from your training to recover accuracy. Reroll the missed attack roll and keep the new result.</p></section>
  <footer><span>Base: 2nd</span><span>Heightened: +3</span></footer></div>`;
+// The system's undo button, and the small ones PF2e Toolbelt puts on a total: outside the usual containers.
+const undo = `<section class="damage-taken"><span class="statements">Ogre Warrior takes 19 damage.</span><button type="button" class="revert-damage"><i>↺</i></button></section>`;
+const small = `<div class="pf2e-toolbelt-merge-buttons" style="position:absolute;right:1px;bottom:1px;display:flex">${["+", "⇄"].map((t) => `<button style="width:1.4rem;height:1.4rem;min-height:0;padding:0;font-size:.75rem"><i>${t}</i></button>`).join("")}</div>`;
 const damage = `<section class="dice-roll damage-roll"><div class="dice-result"><div class="dice-formula"><span class="instance color damage fire">2d6 fire</span> + <span class="instance color damage bludgeoning">1d8+4 bludgeoning</span></div>
- <h4 class="dice-total"><span class="total">19</span><div class="instances">(<span class="damage instance color fire">9</span> + <span class="damage instance color bludgeoning">10</span>)</div></h4></div></section>
- <section class="damage-application"><button><span class="label">Damage</span></button><button><span class="label">Half</span></button><button><img src="/pf2e/icons/damage/double.svg"><span class="label">Double</span></button></section>`;
+ <h4 class="dice-total" style="position:relative"><span class="total">19</span><div class="instances">(<span class="damage instance color fire">9</span> + <span class="damage instance color bludgeoning">10</span>)</div>${small}</h4></div></section>
+ <section class="damage-application"><button><span class="label">Damage</span></button><button><span class="label">Half</span></button><button><img src="/pf2e/icons/damage/double.svg"><span class="label">Double</span></button></section>${undo}`;
 const samples = [
   msg("ooc", "Robert", "<p>Wall of Stone can bridge the gap. The wall is up to 120 feet long and the gorge is about 85 feet wide, so the stone stays.</p>", { time: "1d 10h ago" }),
   msg("card", "Lotus Leaf-Flower", card),
@@ -139,7 +142,7 @@ const contrast = () => gm.evaluate(() => {
   const li = document.querySelector(".chat-message"), solid = getComputedStyle(li).getPropertyValue("--pcs-solid");
   const probe = document.createElement("i"); li.append(probe); probe.style.color = "var(--pcs-solid)";
   const paper = rgba(getComputedStyle(probe).color); probe.remove();
-  for (const s of [".message-content p", ".card-header h3", ".card-header h4", "footer span", ".tag", ".target-dc", ".criticalSuccess", ".criticalFailure", ".damage.fire", ".damage.bludgeoning", ".message-buttons button", ".dice-total", ".card-content p"])
+  for (const s of [".message-content p", ".card-header h3", ".card-header h4", "footer span", ".tag", ".target-dc", ".criticalSuccess", ".criticalFailure", ".damage.fire", ".damage.bludgeoning", ".message-buttons button", ".damage-taken button i", ".dice-total button i", ".dice-total", ".card-content p"])
     for (const el of document.querySelectorAll(".chat-message " + s)) {
       const chain = []; for (let e = el; e && !e.matches(".chat-message"); e = e.parentElement) chain.unshift(rgba(getComputedStyle(e).backgroundColor));
       const bg = chain.reduce((b, t) => over(t, b), paper), fg = over(rgba(getComputedStyle(el).color), bg);
